@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GRANTRP NUI</title>
+<style>
+  :root {
+    --accent: #d737d7;
+    --accent-soft: rgba(215, 55, 215, 0.22);
+    --accent-glow: rgba(215, 55, 215, 0.45);
+    --target: #82f0a0;
+    --bg-dark: rgba(10, 10, 14, 0.90);
+    --bg-mid: rgba(14, 14, 19, 0.78);
+    --bg-body: rgba(12, 12, 16, 0.68);
+    --text-main: #f5f5f7;
+    --text-dim: #c8c8d2;
+    --text-muted: #8a8a98;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-main);
+  }
+
+  /* ---------------- MENU PANEL ---------------- */
+  .menu-wrap {
+    position: fixed;
+    left: 1.6vw;
+    top: 18.5vh;
+    width: 22.5vw;
+    min-width: 320px;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    border-left: 3px solid var(--accent);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 18px rgba(215, 55, 215, 0.14);
+    border-radius: 0 6px 6px 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-14px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    pointer-events: none;
+  }
+
+  .menu-wrap.open {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .menu-header {
+    background: var(--bg-dark);
+    padding: 13px 14px 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  .brand-tab {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--bg-mid);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .tab {
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: var(--text-muted);
+    position: relative;
+    transition: color 0.12s ease, background 0.12s ease;
+  }
+
+  .tab.active {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .rows-shell {
+    position: relative;
+    background: var(--bg-body);
+    display: flex;
+  }
+
+  .rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    height: 33px;
+    padding: 0 12px 0 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.025);
+  }
+
+  .row.target:not(.selected)::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--target);
+    box-shadow: 0 0 8px rgba(130, 240, 160, 0.5);
+  }
+
+  .row.target:not(.selected) {
+    color: var(--target);
+  }
+
+  .row.selected {
+    background: #ffffff;
+    color: #0b0b0e;
+    font-weight: 700;
+  }
+
+  .row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .row-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .pill {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text-dim);
+  }
+
+  .row.selected .pill {
+    background: rgba(10, 10, 14, 0.12);
+    color: #26262e;
+  }
+
+  .pill-target {
+    background: rgba(130, 240, 160, 0.16);
+    color: var(--target);
+  }
+
+  .row.selected .pill-target {
+    background: #1a6b35;
+    color: #ffffff;
+  }
+
+  .empty-row {
+    height: 36px;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .scrollbar-track {
+    width: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    position: relative;
+    margin: 4px 4px 4px 0;
+    border-radius: 2px;
+  }
+
+  .scrollbar-thumb {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 2px;
+  }
+
+  .menu-footer {
+    background: var(--bg-dark);
+    padding: 8px 13px 6px 13px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .footer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+
+  .target-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .dot.on {
+    background: var(--target);
+    box-shadow: 0 0 8px var(--target);
+  }
+
+  .footer-keys {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ---------------- ACTIVE BADGES (TOP LEFT) ---------------- */
+  .status-bar {
+    position: fixed;
+    left: 1.6vw;
+    top: 2.2vh;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .status-chip {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    background: rgba(10, 10, 14, 0.86);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 5px 5px 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .status-chip.visible {
+    display: flex;
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 1.1s infinite ease-in-out;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+  }
+
+  /* ---------------- FREECAM CENTER HUD ---------------- */
+  .freecam-hud {
+    position: fixed;
+    left: 50%;
+    top: 44.5%;
+    transform: translate(-50%, -50%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .freecam-hud.visible {
+    display: flex;
+  }
+
+  .fc-box {
+    background: rgba(10, 10, 14, 0.72);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 5px 5px 0;
+    padding: 8px 18px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .fc-mode {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+  }
+
+  .fc-keys {
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+
+  .crosshair {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    display: none;
+    pointer-events: none;
+  }
+
+  .crosshair.visible {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+  <div class="status-bar">
+    <div id="chip-pull" class="status-chip">
+      <span class="pulse-dot"></span>
+      <span id="chip-pull-text">BLACK HOLE</span>
+    </div>
+    <div id="chip-rain" class="status-chip">
+      <span class="pulse-dot"></span>
+      <span>VEHICLE RAY</span>
+    </div>
+    <div id="chip-busy" class="status-chip">
+      <span class="pulse-dot"></span>
+      <span id="chip-busy-text">AKTIV</span>
+    </div>
+  </div>
+
+  <div id="menu" class="menu-wrap">
+    <div class="menu-header">
+      <div class="brand">
+        <span class="brand-title">GRANTRP</span>
+      </div>
+      <span id="tab-badge" class="brand-tab">PLAYER</span>
+    </div>
+
+    <div id="tabs" class="tabs"></div>
+
+    <div class="rows-shell">
+      <div id="rows" class="rows"></div>
+      <div id="sb-track" class="scrollbar-track" style="display:none;">
+        <div id="sb-thumb" class="scrollbar-thumb"></div>
+      </div>
+    </div>
+
+    <div class="menu-footer">
+      <div class="footer-top">
+        <div class="target-status">
+          <span id="target-dot" class="dot"></span>
+          <span id="target-label">Ziel: -</span>
+        </div>
+        <span id="counter">0 / 0</span>
+      </div>
+      <div class="footer-keys">
+        <span>← → Tab &nbsp;·&nbsp; ↑ ↓ Zeile</span>
+        <span>ENTER Start &nbsp;·&nbsp; F6 / BS Zu</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="fc-hud" class="freecam-hud">
+    <div class="fc-box">
+      <div id="fc-mode" class="fc-mode">SHOOT CAR</div>
+      <div class="fc-keys">TAB wechseln &nbsp;&nbsp; ENTER ausfuehren &nbsp;&nbsp; BACKSPACE raus</div>
+    </div>
+  </div>
+  <div id="crosshair" class="crosshair"></div>
+
+  <script>
+    (function () {
+      const menuEl      = document.getElementById('menu');
+      const tabsEl      = document.getElementById('tabs');
+      const tabBadgeEl  = document.getElementById('tab-badge');
+      const rowsEl      = document.getElementById('rows');
+      const sbTrackEl   = document.getElementById('sb-track');
+      const sbThumbEl   = document.getElementById('sb-thumb');
+      const targetDot   = document.getElementById('target-dot');
+      const targetLabel = document.getElementById('target-label');
+      const counterEl   = document.getElementById('counter');
+
+      const chipPull    = document.getElementById('chip-pull');
+      const chipPullTxt = document.getElementById('chip-pull-text');
+      const chipRain    = document.getElementById('chip-rain');
+      const chipBusy    = document.getElementById('chip-busy');
+      const chipBusyTxt = document.getElementById('chip-busy-text');
+
+      const fcHud       = document.getElementById('fc-hud');
+      const fcModeEl    = document.getElementById('fc-mode');
+      const crosshairEl = document.getElementById('crosshair');
+
+      const escapeHtml = (s) => String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      function render(st) {
+        if (!st) return;
+
+        // Status chips
+        if (st.pullActive) {
+          chipPull.classList.add('visible');
+          chipPullTxt.textContent = 'BLACK HOLE (' + (st.pullCount || 0) + ') -> ' + (st.targetName || '-');
+        } else {
+          chipPull.classList.remove('visible');
+        }
+
+        if (st.rainActive) {
+          chipRain.classList.add('visible');
+        } else {
+          chipRain.classList.remove('visible');
+        }
+
+        if (st.busy && !st.pullActive) {
+          chipBusy.classList.add('visible');
+          chipBusyTxt.textContent = st.busyText || 'LAEUFT';
+        } else {
+          chipBusy.classList.remove('visible');
+        }
+
+        // Freecam HUD
+        if (st.freecamActive) {
+          fcHud.classList.add('visible');
+          crosshairEl.classList.add('visible');
+          fcModeEl.textContent = st.freecamMode || 'FREECAM';
+        } else {
+          fcHud.classList.remove('visible');
+          crosshairEl.classList.remove('visible');
+        }
+
+        // Menu open/close
+        if (st.open) {
+          menuEl.classList.add('open');
+        } else {
+          menuEl.classList.remove('open');
+          return;
+        }
+
+        const tabs = Array.isArray(st.tabs) ? st.tabs : ['PLAYER', 'ACTIONS', 'FREECAM'];
+        const activeTab = st.tab || 1;
+        tabBadgeEl.textContent = tabs[activeTab - 1] || '';
+
+        tabsEl.innerHTML = tabs.map((t, i) =>
+          '<div class="tab' + ((i + 1) === activeTab ? ' active' : '') + '">' + escapeHtml(t) + '</div>'
+        ).join('');
+
+        const allRows = Array.isArray(st.rows) ? st.rows : [];
+        const total = st.total != null ? st.total : allRows.length;
+        const maxVis = st.maxVisible || 12;
+        const sel = st.sel || 1;
+        const top = st.top || 1;
+
+        if (allRows.length === 0) {
+          rowsEl.innerHTML = '<div class="empty-row">keine Eintraege</div>';
+        } else {
+          rowsEl.innerHTML = allRows.map((r) => {
+            const cls = ['row'];
+            if (r.selected) cls.push('selected');
+            if (r.isTarget) cls.push('target');
+
+            let rightHtml = '';
+            if (r.dist != null) {
+              rightHtml += '<span class="pill">' + escapeHtml(r.dist) + '</span>';
+            }
+            if (r.sid != null && r.selected) {
+              rightHtml += '<span class="pill">ID ' + escapeHtml(r.sid) + '</span>';
+            }
+            if (r.isTarget) {
+              rightHtml += '<span class="pill pill-target">ZIEL</span>';
+            }
+
+            return '<div class="' + cls.join(' ') + '">'
+              + '<div class="row-left"><span class="row-label">' + escapeHtml(r.label) + '</span></div>'
+              + (rightHtml ? '<div class="row-right">' + rightHtml + '</div>' : '')
+              + '</div>';
+          }).join('');
+        }
+
+        if (total > maxVis) {
+          sbTrackEl.style.display = 'block';
+          const pctH = Math.max(10, (maxVis / total) * 100);
+          const span = Math.max(1, total - maxVis);
+          const pctTop = ((top - 1) / span) * (100 - pctH);
+          sbThumbEl.style.height = pctH + '%';
+          sbThumbEl.style.top = pctTop + '%';
+        } else {
+          sbTrackEl.style.display = 'none';
+        }
+
+        const hasTarget = st.targetName && st.targetName !== '-';
+        targetDot.className = 'dot' + (hasTarget ? ' on' : '');
+        targetLabel.textContent = 'Ziel: ' + (st.targetName || '-');
+        counterEl.textContent = (total === 0 ? 0 : Math.min(sel, total)) + ' / ' + total;
+      }
+
+      window.addEventListener('message', function (event) {
+        let data = event.data;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch (e) { return; }
+        }
+        if (data && data.type === 'state') {
+          render(data.payload);
+        }
+      });
+
+      // Default preview state when opened directly in browser
+      render({
+        open: false,
+        tab: 1,
+        tabs: ['PLAYER', 'ACTIONS', 'FREECAM'],
+        rows: [],
+        total: 0,
+        sel: 1,
+        top: 1,
+        targetName: '-',
+        freecamActive: false,
+        pullActive: false,
+        rainActive: false,
+        busy: false,
+      });
+    })();
+  </script>
+</body>
+</html>
